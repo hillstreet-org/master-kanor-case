@@ -1,0 +1,58 @@
+name: Verify production hosts (authorized)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    environment: production
+    timeout-minutes: 10
+    env:
+      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+      SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+      SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
+    steps:
+      - name: Authorized API and MCP check with temporary Owner
+        run: |
+          python3 - <<'PY'
+          import json, os, urllib.request, urllib.error, uuid
+          SUPA=os.environ['SUPABASE_URL'].rstrip('/')
+          SVC=os.environ['SUPABASE_SERVICE_ROLE_KEY']; ANON=os.environ['SUPABASE_ANON_KEY']
+          def call(method,url,headers=None,body=None):
+              data=json.dumps(body).encode() if body is not None else None
+              req=urllib.request.Request(url,data=data,method=method,headers=headers or {})
+              try:
+                  with urllib.request.urlopen(req,timeout=20) as r:
+                      raw=r.read().decode(); return r.status, (json.loads(raw) if raw else {})
+              except urllib.error.HTTPError as e:
+                  raw=e.read().decode()
+                  try: return e.code, json.loads(raw)
+                  except Exception: return e.code, {}
+          srv={'apikey':SVC,'Authorization':'Bearer '+SVC,'Content-Type':'application/json','Accept-Profile':'public','Content-Profile':'public'}
+          email=f"mk-host-owner-{uuid.uuid4()}@example.invalid"; password=uuid.uuid4().hex+'aA1!'; uid=None
+          try:
+              st,u=call('POST',SUPA+'/auth/v1/admin/users',srv,{'email':email,'password':password,'email_confirm':True})
+              uid=u.get('id') or (u.get('user') or {}).get('id')
+              print('create temp owner',st)
+              st,_=call('PATCH',SUPA+f'/rest/v1/profiles?user_id=eq.{uid}',{**srv,'Prefer':'return=minimal'},{'display_name':'Temp Host Owner','role':'owner','status':'active'})
+              print('activate profile',st)
+              st,lg=call('POST',SUPA+'/auth/v1/token?grant_type=password',{'apikey':ANON,'Content-Type':'application/json'},{'email':email,'password':password})
+              jwt=lg.get('access_token'); print('owner login',st,'token' if jwt else 'FAIL')
+              hdr={'apikey':ANON,'Authorization':'Bearer '+jwt,'Content-Type':'application/json'}
+              st,me=call('GET','https://api.masterkanorcase.online/me',hdr)
+              print('api /me',st,'role',(me.get('profile') or {}).get('role'))
+              def rpc(method,params=None):
+                  return call('POST','https://mcp.masterkanorcase.online/mcp',hdr,{'jsonrpc':'2.0','id':1,'method':method,'params':params or {}})
+              st,init=rpc('initialize'); print('mcp initialize',st,(init.get('result') or {}).get('serverInfo',{}).get('name'))
+              st,lst=rpc('tools/list'); print('mcp tools/list',st,[t.get('name') for t in (lst.get('result') or {}).get('tools',[])])
+              st,ping=rpc('tools/call',{'name':'ping','arguments':{}}); print('mcp ping',st,(((ping.get('result') or {}).get('content') or [{}])[0].get('text')))
+              st,perm=rpc('tools/call',{'name':'my_permissions','arguments':{}}); print('mcp my_permissions',st)
+          finally:
+              if uid:
+                  st,_=call('DELETE',SUPA+f'/auth/v1/admin/users/{uid}',srv)
+                  print('cleanup temp owner',st)
+          PY
