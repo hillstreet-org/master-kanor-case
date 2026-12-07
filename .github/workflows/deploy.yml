@@ -76,6 +76,9 @@ jobs:
         env:
           VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
           VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
+          VITE_SENTRY_DSN: ${{ secrets.VITE_SENTRY_DSN }}
+          VITE_SENTRY_ORG: ${{ vars.VITE_SENTRY_ORG || 'hillstreet' }}
+          VITE_SENTRY_PROJECT: ${{ vars.VITE_SENTRY_PROJECT || 'affidavit' }}
           VITE_APP_TITLE: Master Kanor Case
           VITE_APP_URL: ${{ secrets.VITE_APP_URL }}
           VITE_ADMIN_APP_URL: https://admin.masterkanorcase.online
@@ -86,6 +89,9 @@ jobs:
           {
             printf 'VITE_SUPABASE_URL=%s\n' "$VITE_SUPABASE_URL"
             printf 'VITE_SUPABASE_ANON_KEY=%s\n' "$VITE_SUPABASE_ANON_KEY"
+            printf 'VITE_SENTRY_DSN=%s\n' "$VITE_SENTRY_DSN"
+            printf 'VITE_SENTRY_ORG=%s\n' "$VITE_SENTRY_ORG"
+            printf 'VITE_SENTRY_PROJECT=%s\n' "$VITE_SENTRY_PROJECT"
             printf 'VITE_APP_TITLE=%s\n' "$VITE_APP_TITLE"
             printf 'VITE_APP_URL=%s\n' "$VITE_APP_URL"
             printf 'VITE_ADMIN_APP_URL=%s\n' "$VITE_ADMIN_APP_URL"

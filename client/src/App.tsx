@@ -78,7 +78,10 @@ function DefaultSignIn() {
 }
 
 function DomainAwareHome() {
-  return window.location.hostname === "admin.masterkanorcase.online" ? <AdminSignIn /> : <Home />;
+  const hostname = window.location.hostname;
+  if (hostname === "admin.masterkanorcase.online") return <AdminSignIn />;
+  if (hostname === "app.masterkanorcase.online") return <ProtectedClientRoute />;
+  return <Home />;
 }
 
 function DomainAwareLogin() {

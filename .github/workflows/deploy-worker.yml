@@ -24,6 +24,9 @@ jobs:
         env:
           VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
           VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
+          VITE_SENTRY_DSN: ${{ secrets.VITE_SENTRY_DSN }}
+          VITE_SENTRY_ORG: ${{ vars.VITE_SENTRY_ORG || 'hillstreet' }}
+          VITE_SENTRY_PROJECT: ${{ vars.VITE_SENTRY_PROJECT || 'affidavit' }}
           VITE_APP_TITLE: Master Kanor Case
           VITE_APP_URL: https://masterkanorcase.online
           VITE_ADMIN_APP_URL: https://admin.masterkanorcase.online
@@ -33,6 +36,9 @@ jobs:
           {
             printf 'VITE_SUPABASE_URL=%s\n' "$VITE_SUPABASE_URL"
             printf 'VITE_SUPABASE_ANON_KEY=%s\n' "$VITE_SUPABASE_ANON_KEY"
+            printf 'VITE_SENTRY_DSN=%s\n' "$VITE_SENTRY_DSN"
+            printf 'VITE_SENTRY_ORG=%s\n' "$VITE_SENTRY_ORG"
+            printf 'VITE_SENTRY_PROJECT=%s\n' "$VITE_SENTRY_PROJECT"
             printf 'VITE_APP_TITLE=Master Kanor Case\n'
             printf 'VITE_APP_URL=https://masterkanorcase.online\n'
             printf 'VITE_ADMIN_APP_URL=https://admin.masterkanorcase.online\n'
@@ -40,6 +46,17 @@ jobs:
           pnpm build
           test -f dist/public/index.html
           ! grep -R -q 'preview-placeholder\.supabase\.co' dist/public/assets
+      - name: Set Worker backend secrets
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: |
+          test -n "$SUPABASE_URL"
+          test -n "$SUPABASE_SERVICE_ROLE_KEY"
+          printf '%s' "$SUPABASE_URL" | npx --yes wrangler@4.170.0 secret put SUPABASE_URL
+          printf '%s' "$SUPABASE_SERVICE_ROLE_KEY" | npx --yes wrangler@4.170.0 secret put SUPABASE_SERVICE_ROLE_KEY
       - name: Deploy Worker
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}

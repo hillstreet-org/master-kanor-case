@@ -9,7 +9,8 @@ const callbackSource = readFileSync(fileURLToPath(new URL("./pages/AuthCallback.
 
 describe("production login portals", () => {
   it("routes the admin hostname to the owner/admin gateway and apex login to clients", () => {
-    expect(appSource).toContain('window.location.hostname === "admin.masterkanorcase.online" ? <AdminSignIn /> : <Home />');
+    expect(appSource).toContain('hostname === "admin.masterkanorcase.online"');
+    expect(appSource).toContain('hostname === "app.masterkanorcase.online"');
     expect(appSource).toContain('<Route path="/login" component={DomainAwareLogin} />');
     expect(appSource).toContain('<Route path="/admin/login" component={AdminSignIn} />');
     expect(appSource).toContain('<Route path="/client/login" component={ClientSignIn} />');

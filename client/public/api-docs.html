@@ -2,10 +2,51 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <title>Master Kanor Case API Docs</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Master Kanor Case — Documentation</title>
+  <style>
+    body{font-family:system-ui,-apple-system,sans-serif;background:#f7f8fa;color:#151821;margin:0}
+    main{max-width:760px;margin:8vh auto;padding:0 20px}
+    h1{font-size:30px;margin:0 0 8px}
+    h2{font-size:18px;margin:32px 0 8px}
+    p,li{color:#49536b;line-height:1.6}
+    code{background:#eceef2;border-radius:6px;padding:1px 6px;font-size:.92em}
+    a{color:#4338ca}
+    table{border-collapse:collapse;width:100%;background:#fff}
+    th,td{border:1px solid #e4e7ed;padding:8px 10px;text-align:left;font-size:14px}
+  </style>
 </head>
 <body>
-  <h1>Master Kanor Case API</h1>
-  <p>See <a href="/openapi.json">OpenAPI specification</a> and <a href="/api/health">health endpoint</a>.</p>
+<main>
+  <h1>Master Kanor Case</h1>
+  <p>Public documentation for the canonical domain pattern. Case materials are never published here; sign-in is provisioned email/password only, with no public registration and no external OAuth providers.</p>
+
+  <h2>Hosts</h2>
+  <table>
+    <tr><th>Host</th><th>Purpose</th><th>Access</th></tr>
+    <tr><td><code>masterkanorcase.online</code> / <code>www</code></td><td>Public landing (apex canonical, www redirects to apex)</td><td>Public</td></tr>
+    <tr><td><code>app.masterkanorcase.online</code></td><td>Customer dashboard</td><td>Provisioned client login + project membership</td></tr>
+    <tr><td><code>admin.masterkanorcase.online</code></td><td>Owner and staff operations</td><td>Cloudflare Access + backend owner/admin role checks</td></tr>
+    <tr><td><code>auth.masterkanorcase.online</code></td><td>Sign-in entry</td><td>Redirects to canonical apex issuer; discovery at <code>/.well-known/openid-configuration</code></td></tr>
+    <tr><td><code>api.masterkanorcase.online</code></td><td>Application API</td><td>Bearer token for an active provisioned account; <code>/health</code>, <code>/me</code></td></tr>
+    <tr><td><code>mcp.masterkanorcase.online/mcp</code></td><td>Project agent tools</td><td>Bearer token; tools <code>ping</code>, <code>service_status</code>, <code>my_permissions</code></td></tr>
+    <tr><td><code>hooks.masterkanorcase.online</code></td><td>Inbound provider events</td><td>Provider webhook worker; signature verification in worker</td></tr>
+    <tr><td><code>status.masterkanorcase.online</code></td><td>Availability</td><td>Public summary at <code>/status.json</code>; internal diagnostics private</td></tr>
+  </table>
+
+  <h2>API</h2>
+  <ul>
+    <li>OpenAPI: <a href="/openapi.json">openapi.json</a></li>
+    <li>Health: <code>GET https://api.masterkanorcase.online/health</code></li>
+    <li>Identity: <code>GET https://api.masterkanorcase.online/me</code> with <code>Authorization: Bearer &lt;access token&gt;</code></li>
+    <li>Discovery: <code>/.well-known/openid-configuration</code>, <code>/.well-known/oauth-protected-resource</code>, <code>/.well-known/api-catalog</code></li>
+  </ul>
+
+  <h2>Sign-in</h2>
+  <p>Clients sign in at <a href="https://app.masterkanorcase.online/">app.masterkanorcase.online</a> or <code>masterkanorcase.online/login</code>. Owners/admins use <a href="https://admin.masterkanorcase.online/">admin.masterkanorcase.online</a>. Accounts are created only by an active Owner/Admin (invite or temporary password), start pending, and receive no permissions automatically.</p>
+
+  <h2>Status</h2>
+  <p><a href="https://status.masterkanorcase.online/">status.masterkanorcase.online</a> · <a href="https://status.masterkanorcase.online/status.json">status.json</a></p>
+</main>
 </body>
 </html>
