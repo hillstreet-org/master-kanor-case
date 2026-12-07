@@ -1,0 +1,82 @@
+name: Cloudflare Access host separation
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: list or apply
+        type: choice
+        options: [list, apply]
+        default: list
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  access:
+    runs-on: ubuntu-latest
+    environment: production
+    timeout-minutes: 10
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      ZONE_ID: 17ab022b00c2cf11b045eccc82f542d7
+    steps:
+      - name: List Access apps and DNS
+        run: |
+          python3 - <<'PY'
+          import json, os, urllib.request
+          tok=os.environ['CLOUDFLARE_API_TOKEN']; acct=os.environ['CLOUDFLARE_ACCOUNT_ID']; zone=os.environ['ZONE_ID']
+          def get(path):
+              req=urllib.request.Request('https://api.cloudflare.com/client/v4'+path, headers={'Authorization':'Bearer '+tok})
+              try:
+                  with urllib.request.urlopen(req, timeout=20) as r: return r.status, json.load(r)
+              except urllib.error.HTTPError as e:
+                  return e.code, json.load(e)
+          s,d=get(f'/accounts/{acct}/access/apps?per_page=100')
+          print('access apps status',s)
+          for a in d.get('result') or []:
+              dests=a.get('self_hosted_domains') or ([a.get('domain')] if a.get('domain') else [])
+              pols=[(p.get('name'),p.get('decision')) for p in a.get('policies') or []]
+              print('APP', a.get('name'), dests, pols)
+          s2,d2=get(f'/zones/{zone}/dns_records?per_page=100&name.regex=.*masterkanorcase.*')
+          print('dns status',s2)
+          for r in d2.get('result') or []:
+              print('DNS', r.get('type'), r.get('name'), 'proxied' if r.get('proxied') else 'dns', (r.get('content') or '')[:40])
+          PY
+
+      - name: Apply per-host bypass apps
+        if: inputs.mode == 'apply'
+        run: |
+          python3 - <<'PY'
+          import json, os, urllib.request, urllib.error
+          tok=os.environ['CLOUDFLARE_API_TOKEN']; acct=os.environ['CLOUDFLARE_ACCOUNT_ID']
+          HOSTS=['app','auth','api','mcp','docs','status','hooks']
+          def call(method,path,body=None):
+              data=json.dumps(body).encode() if body is not None else None
+              req=urllib.request.Request('https://api.cloudflare.com/client/v4'+path, data=data, method=method,
+                  headers={'Authorization':'Bearer '+tok,'Content-Type':'application/json'})
+              try:
+                  with urllib.request.urlopen(req, timeout=20) as r: return r.status, json.load(r)
+              except urllib.error.HTTPError as e:
+                  try: return e.code, json.load(e)
+                  except Exception: return e.code, {}
+          s,d=call('GET',f'/accounts/{acct}/access/apps?per_page=100')
+          existing=set()
+          for a in d.get('result') or []:
+              for dom in (a.get('self_hosted_domains') or []): existing.add(dom)
+              if a.get('domain'): existing.add(a['domain'])
+              for dst in a.get('destinations') or []: existing.add(dst.get('uri'))
+          for h in HOSTS:
+              dom=f'{h}.masterkanorcase.online'
+              if dom in existing:
+                  print('SKIP exists',dom); continue
+              body={'name':f'Master Kanor Case {h} (public entry)','domain':dom,'type':'self_hosted','session_duration':'24h',
+                    'policies':[{'name':'Public entry','decision':'bypass','include':[{'everyone':{}}]}]}
+              st,resp=call('POST',f'/accounts/{acct}/access/apps',body)
+              print('CREATE',dom,'status',st,'success',resp.get('success'))
+              if st>=400:
+                  errs=(resp.get('errors') or [{}])[0]
+                  print('  error',errs.get('code'),(errs.get('message') or '')[:160])
+          PY
