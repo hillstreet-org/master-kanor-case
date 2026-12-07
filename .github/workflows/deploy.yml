@@ -147,13 +147,34 @@ jobs:
           test -n "$CLOUDFLARE_PROJECT_NAME"
           npx --yes wrangler@3.90.0 pages deploy dist/public --project-name="$CLOUDFLARE_PROJECT_NAME" --branch=main
 
+      - name: Provision ephemeral E2E owner
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: |
+          python3 - <<'PY'
+          import json, os, urllib.request, uuid
+          base=os.environ['SUPABASE_URL'].rstrip('/'); key=os.environ['SUPABASE_SERVICE_ROLE_KEY']
+          srv={'apikey':key,'Authorization':'Bearer '+key,'Content-Type':'application/json','Accept-Profile':'public','Content-Profile':'public'}
+          email=f"mk-e2e-owner-{uuid.uuid4()}@example.invalid"; password=uuid.uuid4().hex+'aA1!'
+          req=urllib.request.Request(base+'/auth/v1/admin/users',data=json.dumps({'email':email,'password':password,'email_confirm':True}).encode(),method='POST',headers=srv)
+          with urllib.request.urlopen(req,timeout=20) as r: user=json.load(r)
+          uid=user['id']
+          req=urllib.request.Request(base+f'/rest/v1/profiles?user_id=eq.{uid}',data=json.dumps({'display_name':'E2E Owner','role':'owner','status':'active'}).encode(),method='PATCH',headers={**srv,'Prefer':'return=minimal'})
+          with urllib.request.urlopen(req,timeout=20) as r: assert r.status in (200,204), r.status
+          with open(os.environ['GITHUB_ENV'],'a') as f:
+              f.write(f"E2E_OWNER_EMAIL={email}\nE2E_OWNER_PASSWORD={password}\nE2E_OWNER_ID={uid}\n")
+          print('::add-mask::'+password)
+          print('Ephemeral E2E owner provisioned')
+          PY
+
       - name: Verify canonical workspace counts
         env:
           RUN_PRODUCTION_INTEGRATION: "true"
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
-          E2E_OWNER_EMAIL: ${{ secrets.E2E_OWNER_EMAIL }}
-          E2E_OWNER_PASSWORD: ${{ secrets.E2E_OWNER_PASSWORD }}
+          E2E_OWNER_EMAIL: ${{ env.E2E_OWNER_EMAIL || secrets.E2E_OWNER_EMAIL }}
+          E2E_OWNER_PASSWORD: ${{ env.E2E_OWNER_PASSWORD || secrets.E2E_OWNER_PASSWORD }}
           WORKSPACE_URL: ${{ secrets.PAGES_URL || 'https://affidavit-abo.pages.dev' }}
         run: |
           if [ -z "${E2E_OWNER_EMAIL:-}" ] || [ -z "${E2E_OWNER_PASSWORD:-}" ]; then
@@ -161,6 +182,22 @@ jobs:
             exit 0
           fi
           pnpm exec vitest run client/src/canonical-case-workspace.production.integration.test.ts
+
+      - name: Cleanup ephemeral E2E owner
+        if: always() && env.E2E_OWNER_ID != ''
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: |
+          python3 - <<'PY'
+          import os, urllib.request
+          base=os.environ['SUPABASE_URL'].rstrip('/'); key=os.environ['SUPABASE_SERVICE_ROLE_KEY']; uid=os.environ['E2E_OWNER_ID']
+          req=urllib.request.Request(base+f'/auth/v1/admin/users/{uid}',method='DELETE',headers={'apikey':key,'Authorization':'Bearer '+key})
+          try:
+              with urllib.request.urlopen(req,timeout=20) as r: print('Ephemeral E2E owner removed',r.status)
+          except Exception as e:
+              print('Ephemeral E2E owner cleanup note:',e)
+          PY
 
       - name: Smoke check production origin and canonical domain
         env:
