@@ -29,24 +29,24 @@ export function Auth({ audience = "default" }: { audience?: AuthAudience }) {
           </Link>
         </div>
       </header>
-      <main id="main-content" className="mx-auto grid w-full max-w-6xl flex-1 items-center gap-8 px-5 py-10 sm:px-8 lg:grid-cols-[1fr_440px] lg:gap-14 lg:py-20">
+      <main id="main-content" className={admin ? "mx-auto grid w-full max-w-6xl flex-1 items-center gap-8 px-5 py-10 sm:px-8 lg:grid-cols-[1fr_440px] lg:gap-14 lg:py-20" : "mx-auto flex w-full max-w-6xl flex-1 items-center justify-center px-5 py-10 sm:px-8 lg:py-20"}>
+        {admin && (
         <section className="overflow-hidden rounded-[1.75rem] bg-[#172338] p-7 text-white sm:p-12">
           <Icon className="mb-8 h-8 w-8 text-[#e2c797]" aria-hidden="true" />
           <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#e2c797]">
-            {admin ? "Owner & Super Admin Portal" : "Authorized Client Portal"}
+            Owner & Super Admin Portal
           </p>
           <h1 className="mt-4 max-w-lg font-serif text-4xl font-semibold leading-tight lg:text-[2.75rem]">
-            {admin ? "Secure administrator sign in" : "Secure client sign in"}
+            Secure administrator sign in
           </h1>
           <p className="mt-5 max-w-md text-base leading-7 text-[#dbe3f0]">
-            {admin
-              ? "Cloudflare Access protects this hostname first. Then Supabase verifies your manually provisioned Owner or Admin account before administrative tools are shown."
-              : "Sign in with your assigned account to review only the case materials and actions granted to you."}
+            Cloudflare Access protects this hostname first. Then Supabase verifies your manually provisioned Owner or Admin account before administrative tools are shown.
           </p>
-          <Link href={admin ? "/client/login" : "/admin/login"} className="mt-7 inline-flex min-h-11 items-center rounded-lg border border-[#a6b6d1] px-4 text-sm font-medium hover:bg-white/10">
-            {admin ? "Go to client sign in" : "Owner / Admin sign in"}
+          <Link href="/client/login" className="mt-7 inline-flex min-h-11 items-center rounded-lg border border-[#a6b6d1] px-4 text-sm font-medium hover:bg-white/10">
+            Go to client sign in
           </Link>
         </section>
+        )}
         <SupabaseAuthUI audience={audience} onSuccess={() => setLocation(links[audience], { replace: true })} />
       </main>
       <footer className="border-t border-[#e4e7ed] px-5 py-5 text-center text-xs text-[#49536b]">

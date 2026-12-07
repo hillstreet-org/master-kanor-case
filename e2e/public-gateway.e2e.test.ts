@@ -12,8 +12,9 @@ test.describe("public access gateway", () => {
 
   test("exposes manually provisioned sign-in only", async ({ page }) => {
     await page.goto("/auth");
-    await expect(page.getByText("Authorized Client Portal")).toBeVisible();
-    await expect(page.getByRole("heading", { name: "Secure client sign in" })).toBeVisible();
+    await expect(page.getByText("Authorized Client Portal")).toHaveCount(0);
+    await expect(page.getByRole("heading", { name: "Secure client sign in" })).toHaveCount(0);
+    await expect(page.getByRole("link", { name: "Owner / Admin sign in" })).toHaveCount(0);
     await expect(page.getByLabel("Email")).toBeVisible();
     await expect(page.getByLabel("Password")).toBeVisible();
     await expect(page.getByRole("button", { name: "Sign in securely" })).toBeVisible();
