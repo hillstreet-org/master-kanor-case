@@ -100,6 +100,9 @@ jobs:
       - name: Build static application
         run: pnpm build
 
+      - name: Prepare Pages SPA routing
+        run: printf '/*    /index.html   200\n' > dist/public/_redirects
+
       - name: Verify Pages artifact
         run: |
           test -f dist/public/index.html
