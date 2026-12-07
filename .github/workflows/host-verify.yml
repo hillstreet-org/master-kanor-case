@@ -24,7 +24,9 @@ jobs:
           SVC=os.environ['SUPABASE_SERVICE_ROLE_KEY']; ANON=os.environ['SUPABASE_ANON_KEY']
           def call(method,url,headers=None,body=None):
               data=json.dumps(body).encode() if body is not None else None
-              req=urllib.request.Request(url,data=data,method=method,headers=headers or {})
+              hh={'User-Agent':'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36','Accept':'application/json'}
+              hh.update(headers or {})
+              req=urllib.request.Request(url,data=data,method=method,headers=hh)
               try:
                   with urllib.request.urlopen(req,timeout=20) as r:
                       raw=r.read().decode(); return r.status, (json.loads(raw) if raw else {})
