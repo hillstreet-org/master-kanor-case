@@ -9,6 +9,8 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import { useLocation } from "wouter";
+import { ClientDetailsForm } from "@/components/ClientDetailsForm";
+import { PersonalTokenManager } from "@/components/PersonalTokenManager";
 import { PortalShell, type PortalSection } from "@/components/PortalShell";
 import { Button } from "@/components/ui/button";
 import { useAuthorization } from "@/hooks/useAuthorization";
@@ -186,6 +188,12 @@ export default function UserDashboard() {
           </div>
         </>
       )}
+      {section === "settings" && profile?.user_id && (
+        <ClientDetailsForm userId={profile.user_id} />
+      )}
+
+      {section === "tokens" && <PersonalTokenManager />}
+
       {section === "assistant" && (
         <div className="flex min-h-[620px] flex-col border border-[#e4e4e7] bg-[#ffffff]">
           <div className="flex flex-1 items-center justify-center p-8">

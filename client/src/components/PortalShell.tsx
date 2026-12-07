@@ -5,13 +5,17 @@ import {
   ChevronRight,
   FileCheck2,
   FolderLock,
+  Globe,
+  KeyRound,
   LayoutDashboard,
   GitBranch,
   LogOut,
   Menu,
   Plug,
+  Server,
   Settings,
   ShieldCheck,
+  UserCog,
   Users,
   X,
 } from "lucide-react";
@@ -32,8 +36,13 @@ export type PortalSection =
   | "overview"
   | "assistant"
   | "access"
+  | "clients"
   | "publishing"
+  | "landing"
   | "integrations"
+  | "mcp"
+  | "agents"
+  | "tokens"
   | "settings";
 
 const baseItems = [
@@ -42,8 +51,13 @@ const baseItems = [
 ];
 const managementItems = [
   { id: "access" as const, label: "Users & access", icon: Users },
+  { id: "clients" as const, label: "Client details", icon: UserCog },
   { id: "publishing" as const, label: "Publish to users", icon: FileCheck2 },
+  { id: "landing" as const, label: "Landing page", icon: Globe },
   { id: "integrations" as const, label: "Integrations", icon: Plug },
+  { id: "mcp" as const, label: "Custom MCP", icon: Server },
+  { id: "agents" as const, label: "AI agents", icon: Bot },
+  { id: "tokens" as const, label: "Personal token", icon: KeyRound },
   { id: "settings" as const, label: "Settings", icon: Settings },
 ];
 
@@ -66,7 +80,11 @@ export function PortalShell({
   const workspaceItems = baseItems.filter(
     item => item.id !== "assistant" || canOpenAssistant,
   );
-  const items = manager ? [...workspaceItems, ...managementItems] : workspaceItems;
+  const clientItems = [
+    { id: "settings" as const, label: "My details", icon: Settings },
+    { id: "tokens" as const, label: "Personal token", icon: KeyRound },
+  ];
+  const items = manager ? [...workspaceItems, ...managementItems] : [...workspaceItems, ...clientItems];
   const displayName = profile?.display_name || "Authorized account";
   const role = isClient ? "Client · Guest Reviewer" : profile?.role || "Guest Reviewer";
   const initials = displayName.trim().split(/\s+/).slice(0, 2)

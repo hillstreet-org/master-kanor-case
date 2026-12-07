@@ -13,6 +13,12 @@ import {
   Users,
 } from "lucide-react";
 import { toast } from "sonner";
+import { LandingPageManager } from "@/components/LandingPageManager";
+import { ConnectorsManager } from "@/components/ConnectorsManager";
+import { CustomMcpManager } from "@/components/CustomMcpManager";
+import { AiAgentsManager } from "@/components/AiAgentsManager";
+import { PersonalTokenManager } from "@/components/PersonalTokenManager";
+import { ClientsManager } from "@/components/ClientDetailsForm";
 import { PortalShell, type PortalSection } from "@/components/PortalShell";
 import { ProviderManager } from "@/components/ProviderManager";
 import { Button } from "@/components/ui/button";
@@ -588,7 +594,22 @@ export default function AdminDashboard() {
         </div>
       )}
 
-      {section === "integrations" && <ProviderManager />}
+      {section === "integrations" && (
+        <div className="space-y-5">
+          <ConnectorsManager />
+          <ProviderManager />
+        </div>
+      )}
+
+      {section === "landing" && <LandingPageManager />}
+
+      {section === "clients" && <ClientsManager />}
+
+      {section === "mcp" && <CustomMcpManager />}
+
+      {section === "agents" && <AiAgentsManager />}
+
+      {section === "tokens" && <PersonalTokenManager />}
 
       {section === "settings" && (
         <div className="grid gap-5 lg:grid-cols-2">
