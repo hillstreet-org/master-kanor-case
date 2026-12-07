@@ -14,6 +14,10 @@ describe("production login portals", () => {
     expect(appSource).toContain('<Route path="/login" component={DomainAwareLogin} />');
     expect(appSource).toContain('<Route path="/admin/login" component={AdminSignIn} />');
     expect(appSource).toContain('<Route path="/client/login" component={ClientSignIn} />');
+    expect(appSource).toContain('if (hostname === "admin.masterkanorcase.online") return <ProtectedAdminRoute />;');
+    expect(appSource).toContain('window.location.replace("https://admin.masterkanorcase.online/admin/login")');
+    expect(appSource).toContain('window.location.replace("https://masterkanorcase.online/client/login")');
+    expect(appSource).toContain('window.location.replace("https://admin.masterkanorcase.online/admin")');
   });
 
   it("keeps owner/admin role gating in the admin sign-in flow", () => {

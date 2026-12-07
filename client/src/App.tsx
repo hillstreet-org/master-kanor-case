@@ -1,4 +1,4 @@
-import { lazy, Suspense } from "react";
+import { lazy, Suspense, useEffect } from "react";
 import * as Sentry from "@sentry/react";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -60,26 +60,58 @@ function AccessDenied({ message = "This account is not authorized to view this a
 function RoleDestination() {
   const { user, isLoading: authLoading } = useAuth();
   const { profile, isLoading: authorizationLoading } = useAuthorization();
-  if (authLoading || authorizationLoading) return <LoadingScreen />;
+  const isOpsRole = profile?.role === "owner" || profile?.role === "admin";
+  const hostname = window.location.hostname;
+  const redirectToAdminHost =
+    Boolean(user && isOpsRole) &&
+    (hostname === "masterkanorcase.online" ||
+      hostname === "www.masterkanorcase.online" ||
+      hostname === "app.masterkanorcase.online");
+  useEffect(() => {
+    if (redirectToAdminHost) {
+      window.location.replace("https://admin.masterkanorcase.online/admin");
+    }
+  }, [redirectToAdminHost]);
+  if (authLoading || authorizationLoading || redirectToAdminHost) return <LoadingScreen />;
   if (!user || !profile) return <Auth />;
-  return profile.role === "owner" || profile.role === "admin" ? <AdminDashboard /> : <UserDashboard />;
+  return isOpsRole ? <AdminDashboard /> : <UserDashboard />;
 }
 
 function ClientSignIn() {
+  const hostname = window.location.hostname;
+  const onAdminHost = hostname === "admin.masterkanorcase.online";
+  useEffect(() => {
+    if (onAdminHost) {
+      window.location.replace("https://masterkanorcase.online/client/login");
+    }
+  }, [onAdminHost]);
+  if (onAdminHost) return <LoadingScreen />;
   return <Auth audience="client" />;
 }
 
 function AdminSignIn() {
+  const hostname = window.location.hostname;
+  const onPublicHost =
+    hostname === "masterkanorcase.online" ||
+    hostname === "www.masterkanorcase.online" ||
+    hostname === "app.masterkanorcase.online";
+  useEffect(() => {
+    if (onPublicHost) {
+      window.location.replace("https://admin.masterkanorcase.online/admin/login");
+    }
+  }, [onPublicHost]);
+  if (onPublicHost) return <LoadingScreen />;
   return <Auth audience="admin" />;
 }
 
 function DefaultSignIn() {
+  if (window.location.hostname === "admin.masterkanorcase.online") return <AdminSignIn />;
   return <Auth />;
 }
 
 function DomainAwareHome() {
   const hostname = window.location.hostname;
-  if (hostname === "admin.masterkanorcase.online") return <AdminSignIn />;
+  if (hostname === "admin.masterkanorcase.online") return <ProtectedAdminRoute />;
   if (hostname === "app.masterkanorcase.online") return <ProtectedClientRoute />;
   return <Home />;
 }
