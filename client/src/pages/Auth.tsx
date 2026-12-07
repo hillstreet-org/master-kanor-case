@@ -35,7 +35,7 @@ export function Auth({ audience = "default" }: { audience?: AuthAudience }) {
           <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#e2c797]">
             {admin ? "Owner & Super Admin Portal" : "Authorized Client Portal"}
           </p>
-          <h1 className="mt-4 max-w-md font-serif text-4xl font-semibold leading-tight sm:text-5xl">
+          <h1 className="mt-4 max-w-lg font-serif text-4xl font-semibold leading-tight lg:text-[2.75rem]">
             {admin ? "Secure administrator sign in" : "Secure client sign in"}
           </h1>
           <p className="mt-5 max-w-md text-base leading-7 text-[#dbe3f0]">
