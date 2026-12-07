@@ -44,6 +44,15 @@ jobs:
           print('dns status',s2)
           for r in d2.get('result') or []:
               print('DNS', r.get('type'), r.get('name'), 'proxied' if r.get('proxied') else 'dns', (r.get('content') or '')[:40])
+          s3,d3=get(f'/accounts/{acct}/workers/domains?per_page=100')
+          print('workers domains status',s3)
+          for w in d3.get('result') or []:
+              if 'masterkanorcase' in (w.get('hostname') or ''):
+                  print('WORKERDOMAIN', w.get('hostname'), w.get('service'), 'enabled' if w.get('enabled') else 'disabled')
+          s4,d4=get(f'/zones/{zone}/workers/routes?per_page=100')
+          print('workers routes status',s4)
+          for r in d4.get('result') or []:
+              print('ROUTE', r.get('pattern'), '->', r.get('script'))
           PY
 
       - name: Apply per-host bypass apps
