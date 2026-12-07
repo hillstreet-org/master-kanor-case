@@ -76,6 +76,14 @@ function DefaultSignIn() {
   return <Auth />;
 }
 
+function DomainAwareHome() {
+  return window.location.hostname === "admin.masterkanorcase.online" ? <AdminSignIn /> : <Home />;
+}
+
+function DomainAwareLogin() {
+  return window.location.hostname === "admin.masterkanorcase.online" ? <AdminSignIn /> : <ClientSignIn />;
+}
+
 function ProtectedClientRoute() {
   const { user, isLoading: authLoading } = useAuth();
   const { profile, isLoading: authorizationLoading, can } = useAuthorization();
@@ -148,7 +156,8 @@ function Router() {
   return (
     <Suspense fallback={<LoadingScreen />}>
       <Switch>
-        <Route path="/" component={Home} />
+        <Route path="/" component={DomainAwareHome} />
+        <Route path="/login" component={DomainAwareLogin} />
         <Route path="/auth" component={DefaultSignIn} />
         <Route path="/client/login" component={ClientSignIn} />
         <Route path="/admin/login" component={AdminSignIn} />
