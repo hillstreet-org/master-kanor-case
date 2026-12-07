@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Loader2, AlertCircle, LockKeyhole, ShieldCheck } from "lucide-react";
+import { Loader2, AlertCircle, ShieldCheck } from "lucide-react";
 
 export type AuthAudience = "default" | "client" | "admin";
 interface AuthUIProps { audience?: AuthAudience; onSuccess?: () => void; }
@@ -98,7 +98,6 @@ export function SupabaseAuthUI({ audience = "default", onSuccess }: AuthUIProps)
           <CardDescription>{copy.description}</CardDescription>
         </CardHeader>
         <CardContent>
-          <Alert className="mb-5 border-[#e4e4e7] bg-[#fafafa]"><LockKeyhole className="h-4 w-4 text-[#4338ca]" /><AlertDescription className="text-[#66553f]">Accounts are manually provisioned. Your database role and active status are checked after authentication.</AlertDescription></Alert>
           {error && <Alert variant="destructive" className="mb-4"><AlertCircle className="h-4 w-4" /><AlertDescription>{error}</AlertDescription></Alert>}
           {message && <Alert className="mb-4 border-[#d8e8dc] bg-[#f0fdf4]"><AlertDescription className="text-[#356044]">{message}</AlertDescription></Alert>}
           <form onSubmit={handleEmailSignIn} className="space-y-4">

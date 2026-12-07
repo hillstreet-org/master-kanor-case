@@ -15,6 +15,8 @@ test.describe("public access gateway", () => {
     await expect(page.getByText("Authorized Client Portal")).toHaveCount(0);
     await expect(page.getByRole("heading", { name: "Secure client sign in" })).toHaveCount(0);
     await expect(page.getByRole("link", { name: "Owner / Admin sign in" })).toHaveCount(0);
+    await expect(page.getByText("Accounts are manually provisioned. Your database role and active status are checked after authentication.")).toHaveCount(0);
+    await expect(page.getByText("Authorized accounts only · Self-registration is disabled · masterkanorcase.online")).toHaveCount(0);
     await expect(page.getByLabel("Email")).toBeVisible();
     await expect(page.getByLabel("Password")).toBeVisible();
     await expect(page.getByRole("button", { name: "Sign in securely" })).toBeVisible();

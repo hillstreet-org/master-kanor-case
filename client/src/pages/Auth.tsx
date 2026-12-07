@@ -49,9 +49,6 @@ export function Auth({ audience = "default" }: { audience?: AuthAudience }) {
         )}
         <SupabaseAuthUI audience={audience} onSuccess={() => setLocation(links[audience], { replace: true })} />
       </main>
-      <footer className="border-t border-[#e4e7ed] px-5 py-5 text-center text-xs text-[#49536b]">
-        Authorized accounts only · Self-registration is disabled · masterkanorcase.online
-      </footer>
     </div>
   );
 }
