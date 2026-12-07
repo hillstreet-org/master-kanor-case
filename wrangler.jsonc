@@ -22,24 +22,14 @@
       "pattern": "admin.masterkanorcase.online",
       "custom_domain": true
     },
-    {
-      "pattern": "app.masterkanorcase.online/*"
-    },
-    {
-      "pattern": "auth.masterkanorcase.online/*"
-    },
+    "app.masterkanorcase.online/*",
+    "auth.masterkanorcase.online/*",
     {
       "pattern": "api.masterkanorcase.online",
       "custom_domain": true
     },
-    {
-      "pattern": "mcp.masterkanorcase.online/*"
-    },
-    {
-      "pattern": "docs.masterkanorcase.online/*"
-    },
-    {
-      "pattern": "status.masterkanorcase.online/*"
-    }
+    "mcp.masterkanorcase.online/*",
+    "docs.masterkanorcase.online/*",
+    "status.masterkanorcase.online/*"
   ]
 }
