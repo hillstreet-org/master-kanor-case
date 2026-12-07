@@ -22,9 +22,11 @@ describe("production login portals", () => {
     expect(authUiSource).toContain('await supabase.auth.signOut()');
   });
 
-  it("preserves the originating portal through OAuth callbacks", () => {
-    expect(authUiSource).toContain('sessionStorage.setItem("mk-auth-audience", audience)');
-    expect(callbackSource).toContain('sessionStorage.getItem(\'mk-auth-audience\')');
+  it("uses only provisioned email/password accounts without external providers", () => {
+    expect(authUiSource).toContain("supabase.auth.signInWithPassword");
+    expect(authUiSource).not.toContain('onClick={() => void handleOAuth("google")}');
+    expect(authUiSource).not.toContain('onClick={() => void handleOAuth("github")}');
+    expect(authUiSource).not.toContain("getOAuthSignInUrl");
     expect(callbackSource).toContain("return '/admin'");
     expect(callbackSource).toContain("return '/client'");
   });

@@ -12,12 +12,15 @@ test.describe("public access gateway", () => {
 
   test("exposes manually provisioned sign-in only", async ({ page }) => {
     await page.goto("/auth");
-    await expect(page.getByText("Private access gateway")).toBeVisible();
+    await expect(page.getByText("Authorized Client Portal")).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Secure client sign in" })).toBeVisible();
     await expect(page.getByLabel("Email")).toBeVisible();
     await expect(page.getByLabel("Password")).toBeVisible();
-    await expect(page.getByRole("button", { name: "Sign In" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Sign in securely" })).toBeVisible();
     await expect(page.getByText("No public registration is available.")).toBeVisible();
     await expect(page.getByText("Sign up")).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Google" })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "GitHub" })).toHaveCount(0);
   });
 
   test("does not expose source text when a protected route is opened without a session", async ({ page }) => {
@@ -40,7 +43,8 @@ test("mounts every protected page behind an authentication guard", async ({ page
     "/components",
   ]) {
     await page.goto(path);
-    await expect(page.getByText("Private access gateway")).toBeVisible();
+    await expect(page.getByLabel("Email")).toBeVisible();
+    await expect(page.getByLabel("Password")).toBeVisible();
     await expect(page.getByRole("heading", { name: "404" })).toHaveCount(0);
   }
 });

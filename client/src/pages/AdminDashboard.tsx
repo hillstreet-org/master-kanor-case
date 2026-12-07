@@ -78,6 +78,11 @@ export default function AdminDashboard() {
   const [publishSummary, setPublishSummary] = useState("");
   const [publishType, setPublishType] = useState("notice");
   const [publishUrl, setPublishUrl] = useState("");
+  const [inviteEmail, setInviteEmail] = useState("");
+  const [inviteName, setInviteName] = useState("");
+  const [inviteMode, setInviteMode] = useState<"invite" | "create">("invite");
+  const [invitePassword, setInvitePassword] = useState("");
+  const [inviting, setInviting] = useState(false);
   const { isOwner, profile } = useAuthorization();
 
   const loadProfiles = useCallback(async () => {
@@ -144,6 +149,39 @@ export default function AdminDashboard() {
     if (error)
       toast.error("Access update was rejected", { description: error.message });
     else toast.success("User access updated and audited");
+  };
+  const addClient = async (event: React.FormEvent) => {
+    event.preventDefault();
+    const email = inviteEmail.trim().toLowerCase();
+    if (!email || inviting) return;
+    if (inviteMode === "create" && (invitePassword.length < 10 || invitePassword.length > 72)) {
+      toast.error("Temporary password must contain 10–72 characters.");
+      return;
+    }
+    setInviting(true);
+    try {
+      const { data, error } = await supabase.functions.invoke("invite-client", {
+        body: {
+          email,
+          display_name: inviteName.trim(),
+          mode: inviteMode,
+          password: inviteMode === "create" ? invitePassword : undefined,
+        },
+      });
+      if (error) throw error;
+      if (data?.message) throw new Error(data.message);
+      toast.success(inviteMode === "create" ? "Client created; pending activation" : "Invitation sent; pending activation", {
+        description: "Review role and permissions, then set the account to Active.",
+      });
+      setInviteEmail("");
+      setInviteName("");
+      setInvitePassword("");
+      await loadProfiles();
+    } catch (cause) {
+      toast.error("Client provisioning was rejected", {
+        description: cause instanceof Error ? cause.message : "The invitation could not be sent.",
+      });
+    } finally { setInviting(false); }
   };
   const publish = async () => {
     if (!selected || !publishTitle.trim()) return;
@@ -260,6 +298,28 @@ export default function AdminDashboard() {
             </button>
           </div>
         </>
+      )}
+
+      {section === "access" && (
+        <form onSubmit={addClient} className="mb-6 border border-[#e4e4e7] bg-[#ffffff] p-5">
+          <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
+            <div>
+              <h2 className="text-lg font-semibold">Add a client</h2>
+              <p className="mt-1 text-sm text-[#71717a]">Create a pending profile. Activate it after granting access.</p>
+            </div>
+            <select value={inviteMode} onChange={e => setInviteMode(e.target.value as "invite" | "create")} className="min-h-10 border border-[#e4e4e7] bg-white px-3 text-sm" aria-label="Provisioning method">
+              <option value="invite">Email invite</option>
+              <option value="create">Create with temporary password</option>
+            </select>
+          </div>
+          <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            <Input type="email" required value={inviteEmail} onChange={e => setInviteEmail(e.target.value)} placeholder="client@example.com" aria-label="Client email" disabled={inviting} />
+            <Input value={inviteName} onChange={e => setInviteName(e.target.value)} placeholder="Full name" aria-label="Client name" disabled={inviting} maxLength={120} />
+            {inviteMode === "create" && <Input type="password" required minLength={10} maxLength={72} value={invitePassword} onChange={e => setInvitePassword(e.target.value)} placeholder="Temporary password" aria-label="Temporary password" disabled={inviting} autoComplete="new-password" />}
+            <Button type="submit" disabled={inviting || !inviteEmail.trim()} className="bg-[#09090b] text-white hover:bg-[#18181b]">{inviting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}{inviteMode === "create" ? "Create client" : "Send invite"}</Button>
+          </div>
+          <p className="mt-3 text-xs text-[#71717a]">Invitations use a secure set-password link. New roles remain <span className="font-medium">user</span>; no permissions are granted automatically.</p>
+        </form>
       )}
 
       {(section === "access" || section === "publishing") && (

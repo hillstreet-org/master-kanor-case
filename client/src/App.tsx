@@ -17,6 +17,7 @@ const UserDashboard = lazy(() => import("./pages/UserDashboard"));
 const CaseReview = lazy(() => import("./pages/CaseReview"));
 const ComponentShowcase = lazy(() => import("./pages/ComponentShowcase"));
 const NotFound = lazy(() => import("./pages/NotFound"));
+const SetPassword = lazy(() => import("./pages/SetPassword"));
 
 const sentryDsn = import.meta.env.VITE_SENTRY_DSN as string | undefined;
 if (sentryDsn) {
@@ -164,6 +165,7 @@ function Router() {
         <Route path="/client" component={ProtectedClientRoute} />
         <Route path="/auth/callback" component={AuthCallback} />
         <Route path="/auth/confirm" component={AuthCallback} />
+        <Route path="/auth/set-password" component={SetPassword} />
         <Route path="/dashboard" component={RoleDestination} />
         <Route path="/dossier" component={ProtectedCaseRoute} />
         <Route path="/case-review" component={ProtectedCaseRoute} />

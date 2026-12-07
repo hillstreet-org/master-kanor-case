@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { getOAuthSignInUrl, supabase } from "@/lib/supabaseClient";
+import { supabase } from "@/lib/supabaseClient";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -31,7 +31,6 @@ export function SupabaseAuthUI({ audience = "default", onSuccess }: AuthUIProps)
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
-  const [oauthLoading, setOauthLoading] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const copy = audienceCopy[audience];
@@ -73,28 +72,13 @@ export function SupabaseAuthUI({ audience = "default", onSuccess }: AuthUIProps)
     }
   };
 
-  const handleOAuth = async (provider: "google" | "github") => {
-    setOauthLoading(provider);
-    setError(null);
-    setMessage(null);
-    try {
-      sessionStorage.setItem("mk-auth-audience", audience);
-      const url = await getOAuthSignInUrl(provider);
-      if (!url) throw new Error("The identity provider did not return a sign-in URL.");
-      window.location.assign(url);
-    } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Provider sign in failed");
-      setOauthLoading(null);
-    }
-  };
-
   const handlePasswordReset = async () => {
     setLoading(true);
     setError(null);
     setMessage(null);
     try {
       if (!email) throw new Error("Enter your email address first.");
-      const { error: resetError } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: `${window.location.origin}/auth/callback` });
+      const { error: resetError } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: `${window.location.origin}/auth/set-password` });
       if (resetError) throw resetError;
       setMessage("If the account is eligible, a password-reset message has been sent.");
     } catch (cause) {
@@ -104,7 +88,7 @@ export function SupabaseAuthUI({ audience = "default", onSuccess }: AuthUIProps)
     }
   };
 
-  const disabled = loading || Boolean(oauthLoading);
+  const disabled = loading;
   return (
     <div className="mx-auto w-full max-w-md">
       <Card className="border-[#e4e4e7] bg-[#ffffff] shadow-[0_14px_40px_rgba(30,44,52,0.07)]">
@@ -117,11 +101,6 @@ export function SupabaseAuthUI({ audience = "default", onSuccess }: AuthUIProps)
           <Alert className="mb-5 border-[#e4e4e7] bg-[#fafafa]"><LockKeyhole className="h-4 w-4 text-[#4338ca]" /><AlertDescription className="text-[#66553f]">Accounts are manually provisioned. Your database role and active status are checked after authentication.</AlertDescription></Alert>
           {error && <Alert variant="destructive" className="mb-4"><AlertCircle className="h-4 w-4" /><AlertDescription>{error}</AlertDescription></Alert>}
           {message && <Alert className="mb-4 border-[#d8e8dc] bg-[#f0fdf4]"><AlertDescription className="text-[#356044]">{message}</AlertDescription></Alert>}
-          <div className="grid grid-cols-2 gap-3">
-            <Button type="button" variant="outline" disabled={disabled} onClick={() => void handleOAuth("google")}>{oauthLoading === "google" ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}Google</Button>
-            <Button type="button" variant="outline" disabled={disabled} onClick={() => void handleOAuth("github")}>{oauthLoading === "github" ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}GitHub</Button>
-          </div>
-          <div className="my-5 flex items-center gap-3 text-xs text-[#718089]"><span className="h-px flex-1 bg-[#e4e7ed]" />or use email<span className="h-px flex-1 bg-[#e4e7ed]" /></div>
           <form onSubmit={handleEmailSignIn} className="space-y-4">
             <div><label htmlFor="auth-email" className="text-sm font-medium text-[#18181b]">Email</label><Input id="auth-email" type="email" autoComplete="email" placeholder="name@example.com" value={email} onChange={(event) => setEmail(event.target.value)} required disabled={disabled} /></div>
             <div><label htmlFor="auth-password" className="text-sm font-medium text-[#18181b]">Password</label><Input id="auth-password" type="password" autoComplete="current-password" placeholder="Your password" value={password} onChange={(event) => setPassword(event.target.value)} required disabled={disabled} minLength={6} /></div>
