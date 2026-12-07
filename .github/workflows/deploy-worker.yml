@@ -26,7 +26,7 @@ jobs:
           VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
           VITE_SENTRY_DSN: ${{ secrets.VITE_SENTRY_DSN }}
           VITE_SENTRY_ORG: ${{ vars.VITE_SENTRY_ORG || 'hillstreet' }}
-          VITE_SENTRY_PROJECT: ${{ vars.VITE_SENTRY_PROJECT || 'affidavit' }}
+          VITE_SENTRY_PROJECT: ${{ vars.VITE_SENTRY_PROJECT || 'master-kanor-case' }}
           VITE_APP_TITLE: Master Kanor Case
           VITE_APP_URL: https://masterkanorcase.online
           VITE_ADMIN_APP_URL: https://admin.masterkanorcase.online
