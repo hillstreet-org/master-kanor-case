@@ -31,7 +31,7 @@ jobs:
               except urllib.error.HTTPError as e:
                   raw=e.read().decode()
                   try: return e.code, json.loads(raw)
-                  except Exception: return e.code, {}
+                  except Exception: return e.code, {'raw':raw[:300]}
           srv={'apikey':SVC,'Authorization':'Bearer '+SVC,'Content-Type':'application/json','Accept-Profile':'public','Content-Profile':'public'}
           email=f"mk-host-owner-{uuid.uuid4()}@example.invalid"; password=uuid.uuid4().hex+'aA1!'; uid=None
           try:
@@ -46,7 +46,7 @@ jobs:
               jwt=lg.get('access_token'); print('owner login',st,'token' if jwt else 'FAIL')
               hdr={'apikey':ANON,'Authorization':'Bearer '+jwt,'Content-Type':'application/json'}
               st,me=call('GET','https://api.masterkanorcase.online/me',hdr)
-              print('api /me',st,'role',(me.get('profile') or {}).get('role'),'code',me.get('code'),'msg',me.get('message'))
+              print('api /me',st,'role',(me.get('profile') or {}).get('role'),'code',me.get('code'),'msg',me.get('message'),'raw',me.get('raw'))
               def rpc(method,params=None):
                   return call('POST','https://mcp.masterkanorcase.online/mcp',hdr,{'jsonrpc':'2.0','id':1,'method':method,'params':params or {}})
               st,init=rpc('initialize'); print('mcp initialize',st,(init.get('result') or {}).get('serverInfo',{}).get('name'))
