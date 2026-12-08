@@ -12,8 +12,10 @@
     p,li{color:#49536b;line-height:1.6}
     code{background:#eceef2;border-radius:6px;padding:1px 6px;font-size:.92em}
     a{color:#4338ca}
-    table{border-collapse:collapse;width:100%;background:#fff}
+    .table-scroll{max-width:100%;overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
+    table{border-collapse:collapse;width:100%;min-width:560px;background:#fff}
     th,td{border:1px solid #e4e7ed;padding:8px 10px;text-align:left;font-size:14px}
+    @media(max-width:640px){main{margin:36px auto;padding:0 16px}h1{font-size:26px}}
   </style>
 </head>
 <body>
@@ -22,17 +24,19 @@
   <p>Public documentation for the canonical domain pattern. Case materials are never published here; sign-in is provisioned email/password only, with no public registration and no external OAuth providers.</p>
 
   <h2>Hosts</h2>
-  <table>
-    <tr><th>Host</th><th>Purpose</th><th>Access</th></tr>
-    <tr><td><code>masterkanorcase.online</code> / <code>www</code></td><td>Public landing (apex canonical, www redirects to apex)</td><td>Public</td></tr>
-    <tr><td><code>app.masterkanorcase.online</code></td><td>Customer dashboard</td><td>Provisioned client login + project membership</td></tr>
-    <tr><td><code>admin.masterkanorcase.online</code></td><td>Owner and staff operations</td><td>Cloudflare Access + backend owner/admin role checks</td></tr>
-    <tr><td><code>auth.masterkanorcase.online</code></td><td>Sign-in entry</td><td>Redirects to canonical apex issuer; discovery at <code>/.well-known/openid-configuration</code></td></tr>
-    <tr><td><code>api.masterkanorcase.online</code></td><td>Application API</td><td>Bearer token for an active provisioned account; <code>/health</code>, <code>/me</code></td></tr>
-    <tr><td><code>mcp.masterkanorcase.online/mcp</code></td><td>Project agent tools</td><td>Bearer token; tools <code>ping</code>, <code>service_status</code>, <code>my_permissions</code></td></tr>
-    <tr><td><code>hooks.masterkanorcase.online</code></td><td>Inbound provider events</td><td>Provider webhook worker; signature verification in worker</td></tr>
-    <tr><td><code>status.masterkanorcase.online</code></td><td>Availability</td><td>Public summary at <code>/status.json</code>; internal diagnostics private</td></tr>
-  </table>
+  <div class="table-scroll" role="region" aria-label="Host configuration table" tabindex="0">
+    <table>
+      <tr><th>Host</th><th>Purpose</th><th>Access</th></tr>
+      <tr><td><code>masterkanorcase.online</code> / <code>www</code></td><td>Public landing (apex canonical, www redirects to apex)</td><td>Public</td></tr>
+      <tr><td><code>app.masterkanorcase.online</code></td><td>Customer dashboard</td><td>Provisioned client login + project membership</td></tr>
+      <tr><td><code>admin.masterkanorcase.online</code></td><td>Owner and staff operations</td><td>Cloudflare Access + backend owner/admin role checks</td></tr>
+      <tr><td><code>auth.masterkanorcase.online</code></td><td>Sign-in entry</td><td>Redirects to canonical apex issuer; discovery at <code>/.well-known/openid-configuration</code></td></tr>
+      <tr><td><code>api.masterkanorcase.online</code></td><td>Application API</td><td>Bearer token for an active provisioned account; <code>/health</code>, <code>/me</code></td></tr>
+      <tr><td><code>mcp.masterkanorcase.online/mcp</code></td><td>Project agent tools</td><td>Bearer token; tools <code>ping</code>, <code>service_status</code>, <code>my_permissions</code></td></tr>
+      <tr><td><code>hooks.masterkanorcase.online</code></td><td>Inbound provider events</td><td>Provider webhook worker; signature verification in worker</td></tr>
+      <tr><td><code>status.masterkanorcase.online</code></td><td>Availability</td><td>Public summary at <code>/status.json</code>; internal diagnostics private</td></tr>
+    </table>
+  </div>
 
   <h2>API</h2>
   <ul>
