@@ -1,13 +1,13 @@
 # Manual workflow push runbook
 
-The Databricks GitHub Connector app cannot write files under `.github/workflows/` until the `workflows: read and write` permission is approved for the installation on `hillstreet-ph/master-kanor-case`. Non-workflow file pushes work fine, so the hardened workflow contents are staged in this directory as plain text:
+The Databricks GitHub Connector app cannot write files under `.github/workflows/` until the `workflows: read and write` permission is approved for the installation on `hillstreet-org/master-kanor-case`. Non-workflow file pushes work fine, so the hardened workflow contents are staged in this directory as plain text:
 
 - `deploy-workers.yml.txt` — hardened Workers deploy workflow
 - `deploy-all.yml.txt` — hardened full-stack deploy workflow (once staged)
 
 ## Apply from a local clone (org member with workflow push rights)
 
-1. `git clone https://github.com/hillstreet-ph/master-kanor-case.git && cd master-kanor-case`
+1. `git clone https://github.com/hillstreet-org/master-kanor-case.git && cd master-kanor-case`
 2. `git checkout infra/ci-acceptance-hardening`
 3. `mkdir -p .github/workflows`
 4. `cp infra-notes/ci-hardening/deploy-workers.yml.txt .github/workflows/deploy-workers.yml`

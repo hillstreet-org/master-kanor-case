@@ -1,8 +1,8 @@
 # Cloudflare Workers Builds Setup Report
 
 **Project:** Master Kanor Case Portal  
-**Canonical organization:** HillStreet / `hillstreet-ph`  
-**Canonical repository:** `https://github.com/hillstreet-ph/master-kanor-case`  
+**Canonical organization:** HillStreet / `hillstreet-org`  
+**Canonical repository:** `https://github.com/hillstreet-org/master-kanor-case`  
 **Production domain:** `https://masterkanorcase.online`  
 **Production branch:** `main`  
 **Worker name:** `master-kanor-case`  
@@ -71,10 +71,10 @@ The migration commit currently pushed to `main` is `8e893aae531d7f98b3882dcc2dc8
 3. Choose **GitHub**.
 4. Install or authorize the **Cloudflare Workers and Pages** GitHub App.
 5. In the GitHub App authorization screen, choose **Only select repositories** and select only:
-   - `hillstreet-ph/master-kanor-case`
+   - `hillstreet-org/master-kanor-case`
 6. If GitHub asks for organization approval, a HillStreet organization owner or GitHub Apps Manager must approve it.
 7. Return to Cloudflare and select:
-   - Git account: `hillstreet-ph`
+   - Git account: `hillstreet-org`
    - Repository: `master-kanor-case`
    - Branch: `main`
 
@@ -255,7 +255,7 @@ After authenticated testing, verify Owner, Admin, and User permissions separatel
 
 The following require an authorized Cloudflare dashboard session or API token with access to the HillStreet account and zone:
 
-- Installing the Cloudflare GitHub App for `hillstreet-ph`.
+- Installing the Cloudflare GitHub App for `hillstreet-org`.
 - Creating or connecting the `master-kanor-case` Worker.
 - Assigning the GitHub repository and production branch.
 - Attaching the apex Custom Domain.
