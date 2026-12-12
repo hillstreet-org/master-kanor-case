@@ -1,6 +1,6 @@
 # Master Kanor Case
 
-The canonical repository is `hillstreet-ph/master-kanor-case`. Production is `https://masterkanorcase.online`, served by Cloudflare Worker `master-kanor-case`. This project has no customer subscriptions.
+The canonical repository is `hillstreet-org/master-kanor-case`. Production is `https://masterkanorcase.online`, served by Cloudflare Worker `master-kanor-case`. This project has no customer subscriptions.
 
 ## Development and validation
 

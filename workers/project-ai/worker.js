@@ -2,7 +2,7 @@ import { McpServer } from "@modelcontextprotocol/server";
 import { createMcpHandler } from "agents/mcp/server";
 import { z } from "zod";
 
-const project = "hillstreet-ph/master-kanor-case";
+const project = "hillstreet-org/master-kanor-case";
 const chat = "@cf/meta/llama-3.2-3b-instruct";
 const embeddings = "@cf/baai/bge-small-en-v1.5";
 
